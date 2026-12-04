@@ -235,3 +235,6 @@ logs/
 /gleicearaujo638gmailcomteste.tar
 /testeapi.ipynb
 /teste_openai.ipynb
+
+# Imagens Docker exportadas
+*.tar
