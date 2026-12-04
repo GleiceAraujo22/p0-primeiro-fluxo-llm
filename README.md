@@ -10,17 +10,27 @@
 
 Projeto desenvolvido como parte do Programa de Capacitação em Desenvolvimento de Agentes de IA.
 
-O objetivo é identificar um problema real envolvendo interpretação ou geração de texto e desenvolver uma aplicação web em Python que utilize um Large Language Model (LLM) por meio de uma API.
+O **Assistente de Triagem Administrativa e Financeira** recebe solicitações escritas em linguagem natural, utiliza um Large Language Model (LLM) para interpretar o conteúdo e apresenta uma classificação, um resumo e uma sugestão de encaminhamento.
 
-## Objetivos técnicos
+A aplicação apoia a triagem inicial. Ela não aprova solicitações nem toma decisões financeiras.
 
-- Desenvolvimento de aplicação web em Python.
-- Construção da interface utilizando Streamlit.
-- Integração com API de um LLM institucional.
-- Versionamento com Git e GitHub.
-- Tratamento de erros e proteção de credenciais.
-- Organização de ambiente reproduzível.
-- Testes e documentação técnica.
+## Objetivo
+
+Facilitar a compreensão e o encaminhamento inicial de solicitações administrativas e financeiras, organizando informações que chegam em texto livre.
+
+## Funcionamento
+
+1. A pessoa descreve uma solicitação na interface.
+2. A aplicação prepara as instruções e envia a mensagem ao LLM institucional.
+3. O modelo interpreta o texto e organiza as informações.
+4. A aplicação apresenta o resultado da triagem.
+
+A resposta contempla:
+- Categoria da solicitação.
+- Resumo.
+- Informações relevantes mencionadas.
+- Encaminhamento sugerido.
+- Indicação sobre a necessidade de esclarecimentos.
 
 ## Tecnologias
 
@@ -28,79 +38,97 @@ O objetivo é identificar um problema real envolvendo interpretação ou geraç�
 - Streamlit
 - OpenAI Python SDK
 - python-dotenv
-- pytest
-- Git e GitHub
 - Docker
+- Git e GitHub
 - API institucional de LLM
 
-## Como executar o projeto
+## Como executar
+
+A aplicação é disponibilizada como uma interface web por meio do ambiente Devel. O container executa o Streamlit e expõe a porta **8080**.
 
 ### Pré-requisitos
 
-- Python 3.10 ou superior.
 - Git.
-- Visual Studio Code (recomendado).
+- Docker.
 - Acesso à plataforma Devel LLM.
 
-### Instalação
+### Preparar a imagem Docker
 
 Clone o repositório:
 
 ```bash
 git clone https://github.com/GleiceAraujo22/p0-primeiro-fluxo-llm.git
-```
-
-Acesse a pasta do projeto:
-
-```bash
 cd p0-primeiro-fluxo-llm
 ```
 
-Crie o ambiente virtual:
+Construa a imagem:
 
 ```bash
-python -m venv .venv
+docker build -t assistente-triagem:p0-basico .
 ```
 
-Ative o ambiente virtual no Windows PowerShell:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-Instale as dependências:
+Crie uma tag para a imagem usando o identificador de imagem disponibilizado para sua conta no Devel:
 
 ```bash
-python -m pip install -r requirements.txt
+docker tag assistente-triagem:p0-basico <identificador-da-imagem>:p0-basico
 ```
 
-### Configuração do ambiente
+Exporte a imagem para um arquivo TAR:
 
-Crie o arquivo `.env` a partir do modelo disponibilizado:
-
-```powershell
-Copy-Item .env.example .env
+```bash
+docker save -o assistente-triagem.tar <identificador-da-imagem>:p0-basico
 ```
 
-Configure as variáveis de ambiente conforme as orientações da plataforma institucional.
+Envie o arquivo TAR pelo botão **Enviar container** no portal Devel. Configure a porta do container como `8080` e informe as variáveis de ambiente necessárias na área correspondente do portal.
 
-**Importante:** o arquivo `.env` contém configurações locais e não deve ser enviado ao GitHub.
+### Variáveis de ambiente
 
-### Execução da aplicação
+Configure no Devel as mesmas variáveis utilizadas pela aplicação:
 
-Instruções de execução serão adicionadas após a implementação da aplicação web.
+| Variável | Finalidade |
+|---|---|
+| `LLM_BASE_URL` | Endereço base da API institucional |
+| `LLM_MODEL` | Identificador do modelo disponibilizado |
+| `LLM_API_KEY` | Chave ou valor de autenticação fornecido para o ambiente |
 
-### Testes
+Os valores devem seguir as orientações e configurações disponibilizadas na plataforma institucional. Não publique credenciais, tokens ou o arquivo local `.env` no GitHub.
 
-Os testes automatizados serão executados utilizando pytest.
+O arquivo `.env.example` apresenta os nomes das variáveis esperadas, sem armazenar credenciais pessoais.
 
-Instruções específicas serão adicionadas após a implementação dos primeiros testes.
+### Acessar a aplicação
+
+Após iniciar o container no Devel, utilize a opção de acesso à porta **8080/tcp** exibida no painel do container. A interface do Assistente de Triagem será aberta no navegador.
+
+A disponibilidade da análise depende também de o serviço de LLM institucional estar acessível no ambiente.
+
+## Exemplo de uso
+
+**Entrada:**
+
+> Preciso solicitar o reembolso de uma viagem a trabalho realizada na semana passada. Tenho as notas fiscais das despesas, mas ainda não sei qual é o procedimento para encaminhar a solicitação.
+
+**Resultado esperado:** uma triagem organizada com categoria, resumo, informações relevantes, encaminhamento sugerido e indicação sobre a necessidade de esclarecimentos. A resposta é gerada pelo modelo a partir do texto informado.
+
+## Validações realizadas
+
+- Construção da imagem Docker.
+- Inicialização do container no ambiente Devel.
+- Acesso à interface web pela porta 8080.
+- Envio de uma solicitação de teste.
+- Recebimento e apresentação da resposta gerada pelo LLM institucional.
+
+## Limitações conhecidas
+
+- A qualidade da triagem depende das informações fornecidas e da resposta do modelo.
+- O encaminhamento é uma sugestão e deve ser conferido por uma pessoa responsável.
+- A aplicação não realiza aprovações, pagamentos ou decisões financeiras.
+- A execução depende da disponibilidade do serviço institucional de LLM.
 
 ## Evolução do projeto
 
-- [ ] Nível Básico
-- [ ] Nível Intermediário
-- [ ] Nível Avançado
+- [x] Nível Básico — primeiro fluxo funcional validado.
+- [ ] Nível Intermediário — organização e tratamento de erros.
+- [ ] Nível Avançado — testes automatizados com Pytest e mocks, além da consolidação da entrega.
 
 ## Status
 
