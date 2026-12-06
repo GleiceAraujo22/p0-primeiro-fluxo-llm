@@ -148,9 +148,9 @@ Após a atualização da imagem Docker, foram realizados testes no ambiente Deve
 ## Evolução do projeto
 
 - [x] Nível Básico — primeiro fluxo funcional validado.
-- [ ] Nível Intermediário — organização do código e tratamento de erros implementados; consolidação da entrega em andamento.
+- [x] Nível Intermediário — organização do código e tratamento de erros implementados; validações realizadas no ambiente Devel.
 - [ ] Nível Avançado — testes automatizados com Pytest e mocks, além da consolidação da entrega.
 
 ## Status
 
-Em desenvolvimento.
+Nível intermediário concluído; nível avançado em desenvolvimento.
