@@ -34,8 +34,11 @@ if st.button("Analisar solicitação"):
                 st.subheader("Resultado da triagem")
                 st.write(result)
 
-            except Exception as error:
-                st.error(
-                    f"Não foi possível processar a solicitação: {error}"
-                )
+            except (ValueError, RuntimeError) as error:
+                st.error(str(error))
 
+            except Exception:
+                st.error(
+                    "Ocorreu um erro inesperado ao processar a solicitação. "
+                    "Tente novamente mais tarde."
+                )
