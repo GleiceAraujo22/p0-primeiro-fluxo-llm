@@ -64,19 +64,19 @@ cd p0-primeiro-fluxo-llm
 Construa a imagem:
 
 ```bash
-docker build -t assistente-triagem:p0-basico .
+docker build -t assistente-triagem:p0-intermediario .
 ```
 
 Crie uma tag para a imagem usando o identificador de imagem disponibilizado para sua conta no Devel:
 
 ```bash
-docker tag assistente-triagem:p0-basico <identificador-da-imagem>:p0-basico
+docker tag assistente-triagem:p0-intermediario <identificador-da-imagem>:p0-intermediario
 ```
 
 Exporte a imagem para um arquivo TAR:
 
 ```bash
-docker save -o assistente-triagem.tar <identificador-da-imagem>:p0-basico
+docker save -o assistente-triagem.tar <identificador-da-imagem>:p0-intermediario
 ```
 
 Envie o arquivo TAR pelo botão **Enviar container** no portal Devel. Configure a porta do container como `8080` e informe as variáveis de ambiente necessárias na área correspondente do portal.
@@ -131,6 +131,11 @@ Foram realizados testes simulados para verificar o tratamento de falhas:
 - Resposta sem opções ou conteúdo vazio.
 
 Também foi validada a compilação dos arquivos Python modificados.
+
+Após a atualização da imagem Docker, foram realizados testes no ambiente Devel:
+
+- **Integração real com a LLM:** solicitação de reembolso classificada como Reembolsos, com resumo, identificação de informações relevantes e sugestão de encaminhamento ao Departamento Financeiro.
+- **Entrada vazia:** processamento bloqueado corretamente, com apresentação de mensagem de orientação.
 
 ## Limitações conhecidas
 
