@@ -1,7 +1,14 @@
+import logging
 
 import streamlit as st
 
 from app.llm_client import classify_request
+
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(name)s - %(message)s",
+)
 
 
 st.set_page_config(
