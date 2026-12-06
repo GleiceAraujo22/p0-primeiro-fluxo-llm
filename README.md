@@ -64,19 +64,19 @@ cd p0-primeiro-fluxo-llm
 Construa a imagem:
 
 ```bash
-docker build -t assistente-triagem:p0-basico .
+docker build -t assistente-triagem:p0-intermediario .
 ```
 
 Crie uma tag para a imagem usando o identificador de imagem disponibilizado para sua conta no Devel:
 
 ```bash
-docker tag assistente-triagem:p0-basico <identificador-da-imagem>:p0-basico
+docker tag assistente-triagem:p0-intermediario <identificador-da-imagem>:p0-intermediario
 ```
 
 Exporte a imagem para um arquivo TAR:
 
 ```bash
-docker save -o assistente-triagem.tar <identificador-da-imagem>:p0-basico
+docker save -o assistente-triagem.tar <identificador-da-imagem>:p0-intermediario
 ```
 
 Envie o arquivo TAR pelo botão **Enviar container** no portal Devel. Configure a porta do container como `8080` e informe as variáveis de ambiente necessárias na área correspondente do portal.
@@ -111,11 +111,31 @@ A disponibilidade da análise depende também de o serviço de LLM institucional
 
 ## Validações realizadas
 
+### Nível Básico
+
 - Construção da imagem Docker.
 - Inicialização do container no ambiente Devel.
 - Acesso à interface web pela porta 8080.
 - Envio de uma solicitação de teste.
 - Recebimento e apresentação da resposta gerada pelo LLM institucional.
+
+### Nível Intermediário
+
+Foram realizados testes simulados para verificar o tratamento de falhas:
+
+- Configuração de acesso ausente.
+- Credencial ausente ou inválida.
+- Tempo limite excedido (timeout).
+- Falha de comunicação com o serviço.
+- Indisponibilidade do serviço (HTTP 503).
+- Resposta sem opções ou conteúdo vazio.
+
+Também foi validada a compilação dos arquivos Python modificados.
+
+Após a atualização da imagem Docker, foram realizados testes no ambiente Devel:
+
+- **Integração real com a LLM:** solicitação de reembolso classificada como Reembolsos, com resumo, identificação de informações relevantes e sugestão de encaminhamento ao Departamento Financeiro.
+- **Entrada vazia:** processamento bloqueado corretamente, com apresentação de mensagem de orientação.
 
 ## Limitações conhecidas
 
@@ -123,11 +143,12 @@ A disponibilidade da análise depende também de o serviço de LLM institucional
 - O encaminhamento é uma sugestão e deve ser conferido por uma pessoa responsável.
 - A aplicação não realiza aprovações, pagamentos ou decisões financeiras.
 - A execução depende da disponibilidade do serviço institucional de LLM.
+- A execução local depende da possibilidade de resolução e acesso ao endereço institucional da API. A validação da integração deve ocorrer em ambiente com acesso ao serviço.
 
 ## Evolução do projeto
 
 - [x] Nível Básico — primeiro fluxo funcional validado.
-- [ ] Nível Intermediário — organização e tratamento de erros.
+- [ ] Nível Intermediário — organização do código e tratamento de erros implementados; consolidação da entrega em andamento.
 - [ ] Nível Avançado — testes automatizados com Pytest e mocks, além da consolidação da entrega.
 
 ## Status

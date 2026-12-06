@@ -1,6 +1,6 @@
 # Relatório de Execução — P0
 
-## 1. Evolução por nível 
+## 1. Evolução por nível
 
 ### Nível Básico
 
@@ -12,11 +12,19 @@ Foi construída uma imagem Docker e realizada a execução no ambiente Devel. A 
 
 ### Nível Intermediário
 
-A ser desenvolvido. Está previsto o aperfeiçoamento da organização do código e o tratamento de erros de configuração, autenticação, comunicação e resposta do modelo.
+Foi aperfeiçoada a organização do código, mantendo a separação entre a interface da aplicação e a comunicação com a LLM.
+
+Foram implementados tratamentos para situações previsíveis, incluindo configurações de acesso ausentes, credenciais inválidas, timeout, falhas de comunicação, indisponibilidade do serviço e respostas vazias ou inesperadas.
+
+Na interface Streamlit, foram ajustadas as mensagens de erro para apresentar orientações compreensíveis ao usuário, evitando a exposição de detalhes técnicos em situações inesperadas.
+
+Os cenários de falha foram verificados por meio de testes simulados, sem necessidade de realizar chamadas reais à LLM. Também foi validada a compilação dos arquivos Python modificados.
+
+Após a atualização da imagem Docker, a aplicação foi executada novamente no ambiente Devel. A integração real com a LLM e a validação de entrada vazia foram testadas com sucesso na versão Intermediária.
 
 ### Nível Avançado
 
-A ser desenvolvido. Está prevista a implementação de testes automatizados com Pytest e mocks, além da consolidação da entrega e da documentação. 
+A ser desenvolvido. Está prevista a implementação de testes automatizados com Pytest e mocks, além da consolidação da entrega e da documentação.
 
 ## 2. Decisões principais
 
@@ -36,46 +44,18 @@ A ser desenvolvido. Está prevista a implementação de testes automatizados com
 
 - **Decisão tomada:** empacotar a aplicação em uma imagem Docker e executá-la no ambiente Devel.
 - **Alternativa considerada:** executar a aplicação somente no ambiente local.
-- **Justificativa:** a utilização do container permitiu disponibilizar a aplicação no ambiente institucional e validar a integração com a LLM. 
+- **Justificativa:** a utilização do container permitiu disponibilizar a aplicação no ambiente institucional e validar a integração com a LLM.
+
+### Decisão 4 — Tratamento de erros
+
+- **Decisão tomada:** implementar tratamentos específicos para falhas de configuração, autenticação, comunicação e respostas do modelo.
+- **Alternativa considerada:** utilizar um tratamento genérico para todas as exceções.
+- **Justificativa:** tratamentos específicos permitem apresentar mensagens mais claras e adequadas a cada situação, melhorando a experiência de uso e evitando a exposição desnecessária de detalhes técnicos.
 
 ## 3. Testes e resultados
 
 | Teste | Entrada ou situação | Resultado esperado | Resultado obtido |
 |---|---|---|---|
-| Integração real com a LLM | Solicitação de reembolso de viagem a trabalho, com notas fiscais disponíveis. | Classificar a solicitação, resumir as informações e sugerir um encaminhamento. | A LLM institucional retornou uma análise organizada, com categoria, resumo, informações relevantes e encaminhamento sugerido. |
-| Validação de entrada vazia | Campo de solicitação deixado em branco. | Impedir o envio e apresentar uma mensagem de orientação. | A aplicação exibiu a mensagem: "Digite uma solicitação antes de continuar." | 
-
-## 4. Falhas e limitações
-
-### Dificuldade na integração com a LLM institucional
-
-- **O que aconteceu:** durante os primeiros testes, houve dificuldades para estabelecer a comunicação com a LLM institucional.
-- **Como foi identificado:** a aplicação não conseguia obter inicialmente uma resposta do serviço durante as tentativas de integração.
-- **Como foi tratado:** foram realizados ajustes na configuração do cliente e nas variáveis de ambiente, além de testes no ambiente Devel até obter uma resposta real da LLM.
-- **Situação atual:** a integração foi validada com sucesso no ambiente Devel. A disponibilidade do serviço institucional continua sendo uma dependência externa da aplicação. 
-
-## 5. Uso de IA no desenvolvimento
-
-**Ferramenta utilizada:** ChatGPT.
-
-**Tarefas delegadas:**
-- Apoio na definição do problema e no planejamento da solução.
-- Orientação na implementação da aplicação e integração com a LLM institucional.
-- Apoio na configuração do Docker e na execução no ambiente Devel.
-- Orientação na elaboração da documentação e nos testes.
-
-**Resultados aproveitados:** orientações técnicas, sugestões de organização do código, configuração do ambiente e estruturação da documentação.
-
-**Correções ou alterações realizadas:** as sugestões foram analisadas e ajustadas conforme as necessidades do projeto e as instruções do programa.
-
-**Forma de verificação:** execução da aplicação, testes reais com a LLM institucional, validação de entrada vazia e conferência dos arquivos e resultados obtidos. 
-
-## 6. Reflexão final
-
-**Principal aprendizado:** compreender na prática o processo de desenvolvimento de uma aplicação Python integrada a uma LLM, desde a definição do problema até a execução em um ambiente com Docker.
-
-**Competência mais desenvolvida:** integração de serviços de inteligência artificial por meio de API e configuração de ambientes de execução.
-
-**Aspecto que ainda precisa ser aprimorado:** aprofundar o tratamento de erros, a organização do código e a implementação de testes automatizados. 
-
-> Esta reflexão é parcial e será revisada ao término dos níveis Intermediário e Avançado.
+| Integração real com a LLM — Básico | Solicitação de reembolso de viagem a trabalho, com notas fiscais disponíveis. | Classificar a solicitação, resumir as informações e sugerir um encaminhamento. | A LLM institucional retornou uma análise organizada, com categoria, resumo, informações relevantes e encaminhamento sugerido. |
+| Validação de entrada vazia — Básico | Campo de solicitação deixado em branco. | Impedir o envio e apresentar uma mensagem de orientação. | A aplicação exibiu a mensagem: "Digite uma solicitação antes de continuar." |
+| Integração real com a LLM — Intermediário | Solicitação de reembolso de despesa de viagem realizada a trabalho. | Classificar, resumir e sugerir encaminhamento. | Teste realizado com sucesso no Devel. A LLM classificou a solicitação como Reembolsos, apresentou o resumo, identificou

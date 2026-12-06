@@ -1,7 +1,17 @@
+
 import os
 
 from dotenv import load_dotenv
-from openai import OpenAI, DefaultHttpxClient
+from openai import (
+    OpenAI,
+    DefaultHttpxClient,
+    AuthenticationError,
+    APITimeoutError,
+    APIConnectionError,
+    APIStatusError,
+)
+
+from app.prompts import build_messages
 
 
 load_dotenv()
@@ -16,10 +26,10 @@ def create_llm_client() -> OpenAI:
     api_key = os.getenv("LLM_API_KEY")
 
     if not base_url:
-        raise ValueError("LLM_BASE_URL não configurada.")
+        raise ValueError("Configuração de acesso não encontrada.")
 
     if not api_key:
-        raise ValueError("LLM_API_KEY não configurada.")
+        raise ValueError("Credencial de acesso não configurada.")
 
     client = OpenAI(
         base_url=base_url,
@@ -39,13 +49,9 @@ def get_model() -> str:
     model = os.getenv("LLM_MODEL")
 
     if not model:
-        raise ValueError("LLM_MODEL não configurado.")
+        raise ValueError("Modelo de linguagem não configurado.")
 
     return model
-
-
-from app.prompts import build_messages
-
 
 
 def classify_request(user_message: str) -> str:
@@ -56,17 +62,57 @@ def classify_request(user_message: str) -> str:
     if not user_message or not user_message.strip():
         raise ValueError("A solicitação não pode estar vazia.")
 
-    client = create_llm_client()
+    try:
+        client = create_llm_client()
 
-    response = client.chat.completions.create(
-        model=get_model(),
-        messages=build_messages(user_message),
-    )
+        response = client.chat.completions.create(
+            model=get_model(),
+            messages=build_messages(user_message),
+        )
 
-    result = response.choices[0].message.content
+        if not response.choices:
+            raise RuntimeError(
+                "O modelo não retornou uma resposta válida."
+            )
 
-    if not result:
-        raise ValueError("O modelo retornou uma resposta vazia.")
+        result = response.choices[0].message.content
 
-    return result.strip()
+        if not result or not result.strip():
+            raise RuntimeError(
+                "O modelo retornou uma resposta vazia."
+            )
+
+        return result.strip()
+
+    except AuthenticationError as error:
+        raise RuntimeError(
+            "A credencial de acesso foi rejeitada. "
+            "Verifique a configuração."
+        ) from error
+
+    except APITimeoutError as error:
+        raise RuntimeError(
+            "O serviço demorou muito para responder. "
+            "Tente novamente mais tarde."
+        ) from error
+
+    except APIConnectionError as error:
+        raise RuntimeError(
+            "Não foi possível estabelecer comunicação "
+            "com o serviço de linguagem."
+        ) from error
+
+    except APIStatusError as error:
+        if error.status_code >= 500:
+            message = (
+                "O serviço de linguagem está temporariamente "
+                "indisponível. Tente novamente mais tarde."
+            )
+        else:
+            message = (
+                "O serviço não conseguiu processar a solicitação. "
+                "Verifique as configurações de acesso."
+            )
+
+        raise RuntimeError(message) from error
 
