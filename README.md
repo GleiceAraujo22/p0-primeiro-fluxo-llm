@@ -1,8 +1,8 @@
 # P0 — Primeiro fluxo com LLM
 
-![Status](https://img.shields.io/badge/Status-Em%20desenvolvimento-orange)
+![Status](https://img.shields.io/badge/Status-Entrega%20em%20consolida%C3%A7%C3%A3o-orange)
 ![Python](https://img.shields.io/badge/Python-3.11-blue?logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-Interface%20Web-red?logo=streamlit&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.67.0-red?logo=streamlit&logoColor=white)
 ![LLM](https://img.shields.io/badge/LLM-Integração-purple)
 ![GitHub](https://img.shields.io/badge/GitHub-Versionamento-black?logo=github)
 
@@ -26,13 +26,12 @@ Facilitar a compreensão e o encaminhamento inicial de solicitações administra
 4. A aplicação apresenta o resultado da triagem.
 
 A resposta contempla:
+
 - Categoria da solicitação.
 - Resumo.
 - Informações relevantes mencionadas.
 - Encaminhamento sugerido.
 - Indicação sobre a necessidade de esclarecimentos.
-
-## Tecnologias
 
 ## Tecnologias
 
@@ -54,6 +53,7 @@ A aplicação é disponibilizada como uma interface web por meio do ambiente Dev
 - Git.
 - Docker.
 - Acesso à plataforma Devel LLM.
+- Acesso ao serviço institucional de LLM.
 
 ### Preparar a imagem Docker
 
@@ -70,7 +70,7 @@ Construa a imagem:
 docker build -t assistente-triagem:p0-avancado .
 ```
 
-Crie uma tag para a imagem usando o identificador de imagem disponibilizado para sua conta no Devel:
+Crie uma tag para a imagem usando o identificador disponibilizado para sua conta no Devel:
 
 ```bash
 docker tag assistente-triagem:p0-avancado <identificador-da-imagem>:p0-avancado
@@ -83,8 +83,6 @@ docker save -o assistente-triagem-p0-avancado.tar <identificador-da-imagem>:p0-a
 ```
 
 Envie o arquivo TAR pelo botão **Enviar container** no portal Devel. Configure a porta do container como `8080` e informe as variáveis de ambiente necessárias na área correspondente do portal.
-
-### Variáveis de ambiente
 
 ### Variáveis de ambiente
 
@@ -110,7 +108,7 @@ Não publique credenciais, tokens ou o arquivo local `.env` no GitHub.
 
 Após iniciar o container no Devel, utilize a opção de acesso à porta **8080/tcp** exibida no painel do container. A interface do Assistente de Triagem será aberta no navegador.
 
-A disponibilidade da análise depende também de o serviço de LLM institucional estar acessível no ambiente.
+A disponibilidade da análise depende também de o serviço institucional de LLM estar acessível no ambiente.
 
 ## Exemplo de uso
 
@@ -120,7 +118,7 @@ A disponibilidade da análise depende também de o serviço de LLM institucional
 
 **Resultado esperado:** uma triagem organizada com categoria, resumo, informações relevantes, encaminhamento sugerido e indicação sobre a necessidade de esclarecimentos. A resposta é gerada pelo modelo a partir do texto informado.
 
- ## Validações realizadas
+## Validações realizadas
 
 ### Nível Básico
 
@@ -169,11 +167,6 @@ A integração real com a LLM institucional também foi validada no Devel. Uma s
 
 Durante o processamento, ocorreu inicialmente uma resposta HTTP 504 (Gateway Timeout). O SDK realizou uma nova tentativa, que recebeu HTTP 200 (OK), e a aplicação concluiu o processamento corretamente.
 
-Após a atualização da imagem Docker, foram realizados testes no ambiente Devel:
-
-- **Integração real com a LLM:** solicitação de reembolso classificada como Reembolsos, com resumo, identificação de informações relevantes e sugestão de encaminhamento ao Departamento Financeiro.
-- **Entrada vazia:** processamento bloqueado corretamente, com apresentação de mensagem de orientação.
-
 ## Limitações conhecidas
 
 - A qualidade da triagem depende das informações fornecidas e da resposta do modelo.
@@ -181,6 +174,7 @@ Após a atualização da imagem Docker, foram realizados testes no ambiente Deve
 - A aplicação não realiza aprovações, pagamentos ou decisões financeiras.
 - A execução depende da disponibilidade do serviço institucional de LLM.
 - A execução local depende da possibilidade de resolução e acesso ao endereço institucional da API. A validação da integração deve ocorrer em ambiente com acesso ao serviço.
+- A validação da reprodutibilidade em ambiente limpo ainda deve ser realizada, seguindo as instruções deste README.
 
 ## Evolução do projeto
 

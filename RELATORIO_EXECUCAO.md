@@ -24,7 +24,7 @@ Após a atualização da imagem Docker, a aplicação foi executada novamente no
 
 ### Nível Avançado
 
-Foram implementadas configurações externas para os parâmetros de geração da LLM, permitindo ajustar a temperatura e o limite de tokens por meio das variáveis de ambiente `LLM_TEMPERATURE` e `LLM_MAX_TOKENS`, sem modificar diretamente o núcleo da aplicação. Quando essas variáveis não estão configuradas, a aplicação utiliza os parâmetros padrão disponibilizados pelo serviço institucional.
+Foram implementadas configurações externas para os parâmetros de geração da LLM, permitindo ajustar a temperatura e o limite de tokens por meio das variáveis de ambiente `LLM_TEMPERATURE` e `LLM_MAX_TOKENS`, sem modificar diretamente o núcleo da aplicação. Quando essas variáveis não estão configuradas, a aplicação não envia esses parâmetros à API, permitindo que o serviço institucional utilize suas configurações padrão.
 
 Também foram implementados registros de execução (logs) para acompanhar o início e a conclusão do processamento, além de identificar falhas de autenticação, timeout, comunicação, erros HTTP e respostas inválidas. Os registros utilizam mensagens genéricas, sem armazenar solicitações, respostas do modelo, credenciais ou dados sensíveis.
 
@@ -34,7 +34,7 @@ Também foi validada a compilação dos arquivos Python modificados, bem como a 
 
 A imagem Docker do nível avançado foi construída e executada no ambiente Devel. A interface Streamlit iniciou corretamente e os registros de execução foram verificados no painel de logs.
 
-A integração real com a LLM institucional foi validada por meio de uma solicitação de reembolso de viagem a trabalho. A aplicação recebeu a resposta do modelo e apresentou a classificação da solicitação como Reembolsos, o resumo, as informações relevantes e o encaminhamento sugerido ao Departamento Financeiro.
+A integração real com a LLM institucional foi validada por meio de uma solicitação de reembolso de viagem a trabalho. A aplicação recebeu a resposta do modelo e apresentou a classificação da solicitação como Reembolsos, o resumo, as informações relevantes, o encaminhamento sugerido ao Departamento Financeiro e a indicação sobre a necessidade de esclarecimentos.
 
 Durante essa validação, ocorreu inicialmente uma resposta HTTP 504 (Gateway Timeout), seguida de uma nova tentativa automática que retornou HTTP 200 (OK). O processamento foi concluído com sucesso, conforme registrado nos logs da aplicação.
 
@@ -72,8 +72,6 @@ Durante essa validação, ocorreu inicialmente uma resposta HTTP 504 (Gateway Ti
 
 ## 3. Testes e resultados
 
-## 3. Testes e resultados
-
 | Teste | Entrada ou situação | Resultado esperado | Resultado obtido |
 |---|---|---|---|
 | Integração real com a LLM — Básico | Solicitação de reembolso de viagem a trabalho, com notas fiscais disponíveis. | Classificar a solicitação, resumir as informações e sugerir um encaminhamento. | A LLM institucional retornou uma análise organizada, com categoria, resumo, informações relevantes e encaminhamento sugerido. |
@@ -82,13 +80,19 @@ Durante essa validação, ocorreu inicialmente uma resposta HTTP 504 (Gateway Ti
 | Validação de entrada vazia — Intermediário | Campo de solicitação deixado em branco. | Impedir o envio e apresentar uma mensagem de orientação. | Teste realizado com sucesso no Devel, com apresentação da mensagem de orientação. |
 | Simulação de falhas — Intermediário | Configurações ausentes, credencial inválida, timeout, falha de conexão e indisponibilidade HTTP 503. | Apresentar mensagens compreensíveis para cada situação. | Cenários verificados por meio de testes simulados, sem chamadas reais ao serviço institucional. |
 | Validação de respostas — Intermediário | Resposta sem opções ou com conteúdo vazio. | Identificar respostas inválidas e apresentar mensagens adequadas. | Tratamentos implementados e cenários simulados com sucesso. |
-| Testes automatizados — Avançado | Execução da suíte `tests/test_llm_client.py` com Pytest e mocks. | Validar a lógica local sem chamadas reais à LLM. | Oito testes aprovados, contemplando entrada vazia, resposta simulada, resposta vazia, configurações opcionais, carregamento de parâmetros e rejeição de valores inválidos. |
-| Configurações de geração — Avançado | Valores configurados e ausência de variáveis opcionais. | Carregar e validar parâmetros quando informados e permitir utilizar os padrões do serviço quando omitidos. | Testes aprovados, incluindo a verificação de que os parâmetros não são enviados quando não configurados. |
+| `test_rejeita_entrada_vazia` — Avançado | Solicitação contendo apenas espaços. | Rejeitar a entrada e apresentar uma mensagem de validação. | Teste aprovado com Pytest. |
+| `test_rejeita_resposta_vazia` — Avançado | Resposta simulada com conteúdo vazio. | Identificar a resposta inválida e gerar o erro esperado. | Teste aprovado com mock. |
+| `test_processa_resposta_simulada` — Avançado | Solicitação de reembolso e resposta simulada da LLM. | Processar a resposta e encaminhar corretamente os parâmetros de geração configurados. | Teste aprovado. A resposta simulada e os parâmetros configurados foram verificados. |
+| `test_nao_envia_parametros_quando_nao_configurados` — Avançado | Variáveis opcionais de geração ausentes. | Retornar configurações vazias, sem enviar parâmetros adicionais à API. | Teste aprovado. |
+| `test_carrega_configuracoes_de_geracao` — Avançado | Temperatura 0.7 e limite de 1500 tokens. | Carregar os parâmetros informados no ambiente. | Teste aprovado. |
+| `test_rejeita_temperatura_fora_do_intervalo` — Avançado | Temperatura 2.5. | Rejeitar valor fora do intervalo permitido. | Teste aprovado. |
+| `test_rejeita_limite_de_tokens_invalido` — Avançado | Limite de tokens igual a zero. | Rejeitar valor inválido. | Teste aprovado. |
+| `test_rejeita_configuracoes_nao_numericas` — Avançado | Temperatura com valor não numérico. | Identificar configuração inválida. | Teste aprovado. |
 | Compilação Python — Avançado | Arquivos `app/llm_client.py` e `app/main.py`. | Não apresentar erros de sintaxe. | Compilação concluída sem erros. |
 | Verificação de alterações — Avançado | Execução de `git diff --check`. | Identificar problemas de espaços em branco e formatação nas alterações. | Comando executado sem apontamentos. |
 | Execução Docker — Avançado | Construção da imagem e inicialização do container no Devel. | Disponibilizar a aplicação pela porta 8080. | Imagem construída e container iniciado com sucesso. Interface Streamlit acessível. |
 | Registros de execução — Avançado | Processamento de uma solicitação no ambiente Devel. | Registrar o início do processamento e eventuais falhas sem expor informações sensíveis. | Logs verificados no Devel, incluindo início, tentativas automáticas de reconexão e registro de processamento bem-sucedido. |
-| Integração real com a LLM — Avançado | Solicitação de reembolso enviada pela interface da aplicação. | Receber e apresentar a análise gerada pelo modelo. | Teste realizado com sucesso no Devel. A LLM retornou a classificação Reembolsos, resumo, informações relevantes e encaminhamento sugerido ao Departamento Financeiro. |
+| Integração real com a LLM — Avançado | Solicitação de reembolso enviada pela interface da aplicação. | Receber e apresentar a análise gerada pelo modelo. | Teste realizado com sucesso no Devel. A LLM retornou a classificação Reembolsos, resumo, informações relevantes, encaminhamento sugerido ao Departamento Financeiro e indicação sobre a necessidade de esclarecimentos. |
 
 ## 4. Ambiente e tecnologias utilizadas
 
@@ -103,14 +107,13 @@ Durante essa validação, ocorreu inicialmente uma resposta HTTP 504 (Gateway Ti
 
 As dependências estão especificadas no arquivo `requirements.txt`, e o arquivo `.env.example` apresenta as variáveis necessárias para configuração da aplicação, sem armazenar credenciais pessoais.
 
-## 5. Limitações e pendências da validação final
+## 5. Limitações e pendências
 
-Durante a validação do nível avançado, o serviço institucional de LLM estava indisponível no ambiente Devel. Por esse motivo, não foi possível concluir a integração real nessa tentativa.
+- A qualidade da triagem depende das informações fornecidas pelo usuário e da resposta gerada pelo modelo.
+- O encaminhamento apresentado é uma sugestão e deve ser conferido por uma pessoa responsável.
+- A aplicação não realiza aprovações, pagamentos ou decisões financeiras.
+- A execução depende da disponibilidade do serviço institucional de LLM.
+- A execução local depende da possibilidade de resolução e acesso ao endereço institucional da API. A integração foi validada no ambiente Devel.
+- A validação de reprodutibilidade em ambiente limpo ainda precisa ser realizada, seguindo as instruções do README, para confirmar que outra pessoa consegue preparar o ambiente, configurar o acesso ao LLM e executar a aplicação sem auxílio.
 
-A aplicação, entretanto, iniciou corretamente, disponibilizou a interface e registrou a falha de comunicação por meio do mecanismo de logs implementado.
-
-Também permanece necessária a validação da reprodutibilidade da entrega em ambiente limpo, seguindo as instruções documentadas no README, para verificar se outra pessoa consegue preparar o ambiente, configurar o acesso ao LLM e executar a aplicação sem auxílio.
-
-A integração real deverá ser testada novamente quando o serviço institucional estiver disponível.
-
-A publicação final da versão avançada deverá ser acompanhada da respectiva tag ou release `p0-avancado`.
+A conclusão da etapa avançada foi registrada por meio das implementações, testes automatizados, validações no ambiente Devel e documentação do projeto. A entrega final ainda depende da consolidação do histórico Git, publicação da tag `p0-avancado` e disponibilização do vídeo de demonstração.
