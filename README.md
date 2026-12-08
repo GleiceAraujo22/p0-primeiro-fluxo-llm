@@ -174,7 +174,13 @@ Durante o processamento, ocorreu inicialmente uma resposta HTTP 504 (Gateway Tim
 - A aplicação não realiza aprovações, pagamentos ou decisões financeiras.
 - A execução depende da disponibilidade do serviço institucional de LLM.
 - A execução local depende da possibilidade de resolução e acesso ao endereço institucional da API. A validação da integração deve ocorrer em ambiente com acesso ao serviço.
-- A validação da reprodutibilidade em ambiente limpo ainda deve ser realizada, seguindo as instruções deste README.
+- A validação da reprodutibilidade em ambiente limpo ainda deve ser realizada, seguindo as instruções deste README. 
+
+## Vídeo de demonstração
+
+O vídeo apresenta a proposta do Assistente de Triagem Administrativa e Financeira, seu funcionamento, a estrutura técnica do projeto, a evolução dos três níveis e as validações realizadas.
+
+**Assista à demonstração:** [Vídeo de apresentação do projeto P0](https://youtu.be/UhYNJcOMus4)
 
 ## Evolução do projeto
 
